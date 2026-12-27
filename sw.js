@@ -1,4 +1,4 @@
-const C = 'desenha-passo-a-passo-v2';
+const C = 'desenha-passo-a-passo-v3';
 const ARQUIVOS = [
  "./",
  "index.html",
