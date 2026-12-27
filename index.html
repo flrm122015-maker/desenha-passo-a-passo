@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Desenha Passo a Passo</title>
+<meta name="theme-color" content="#ff8a3d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{ --ink:#33334d; }
+  body{
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",ui-rounded,system-ui,sans-serif;
+    background:linear-gradient(180deg,#fff3d6 0%,#ffe3ee 55%,#d9f2ff 100%);
+    min-height:100vh; color:var(--ink);
+    padding:14px 14px 34px;
+  }
+  .wrap{ max-width:520px; margin:0 auto; }
+  h1{
+    text-align:center; font-size:32px; line-height:1.15; color:#e85d04;
+    text-shadow:0 2px 0 #fff; margin:8px 0 2px; letter-spacing:.5px;
+  }
+  .sub{ text-align:center; font-size:16px; color:#6b6b85; margin-bottom:10px; }
+  .contador{
+    text-align:center; font-size:17px; font-weight:700; color:#2a9d8f;
+    background:#ffffffcc; border:3px solid #bfe8e2; border-radius:999px;
+    padding:7px 10px; margin:0 auto 16px; max-width:340px;
+  }
+  .grade{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .cartao{
+    background:#fff; border-radius:22px; border:3px solid #ffd9a0;
+    box-shadow:0 4px 0 #f2c185; padding:10px 8px 12px; text-align:center;
+    cursor:pointer; position:relative; user-select:none;
+  }
+  .cartao:active{ transform:scale(.97); }
+  .cartao svg{ width:100%; height:auto; display:block; }
+  .cartao .nome{ font-size:19px; font-weight:800; margin-top:4px; }
+  .selo-pro{
+    position:absolute; top:8px; right:8px; background:#7c3aed; color:#fff;
+    font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px;
+    box-shadow:0 2px 0 #5b21b6;
+  }
+  .selo-feito{
+    position:absolute; top:8px; left:8px; background:#22c55e; color:#fff;
+    font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px;
+    box-shadow:0 2px 0 #15803d;
+  }
+  /* tela do desenho */
+  .topo{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .btn-voltar{
+    background:#fff; border:3px solid #ffd9a0; box-shadow:0 3px 0 #f2c185;
+    border-radius:999px; font-family:inherit; font-size:16px; font-weight:800;
+    color:#e85d04; padding:8px 14px; cursor:pointer;
+  }
+  .titulo-desenho{ font-size:24px; font-weight:800; flex:1; text-align:center; }
+  .passo-txt{ text-align:center; font-size:18px; font-weight:700; color:#6b6b85; margin:4px 0 8px; }
+  .barra{ height:14px; background:#ffffffaa; border-radius:999px; border:2px solid #ffd9a0; overflow:hidden; margin-bottom:12px; }
+  .barra > div{ height:100%; background:linear-gradient(90deg,#ffb703,#fb8500); border-radius:999px; transition:width .3s; }
+  .palco{
+    background:#fff; border-radius:26px; border:3px solid #ffd9a0;
+    box-shadow:0 5px 0 #f2c185; padding:10px;
+  }
+  .palco svg{ width:100%; height:auto; display:block; }
+  .dica{ text-align:center; font-size:17px; font-weight:700; color:#2a9d8f; min-height:24px; margin:12px 0 4px; }
+  .nav{ display:flex; gap:12px; margin-top:10px; }
+  .btn{
+    flex:1; font-family:inherit; font-size:19px; font-weight:800; border:none;
+    border-radius:999px; padding:14px 8px; cursor:pointer; color:#fff;
+  }
+  .btn-ant{ background:#8ecae6; box-shadow:0 4px 0 #5aa7c7; }
+  .btn-prox{ background:#fb8500; box-shadow:0 4px 0 #d96f00; }
+  .btn-ok{ background:#22c55e; box-shadow:0 4px 0 #15803d; width:100%; font-size:21px; }
+  .btn:active{ transform:translateY(2px); }
+  .btn:disabled{ opacity:.45; }
+  .escondido{ display:none !important; }
+  /* tela pro */
+  .pro-caixa{
+    background:#fff; border-radius:26px; border:3px solid #c4b5fd;
+    box-shadow:0 5px 0 #a78bfa; padding:22px 18px; text-align:center; margin-top:14px;
+  }
+  .pro-caixa .cadeado{ font-size:52px; }
+  .pro-caixa h2{ font-size:24px; margin:6px 0; color:#7c3aed; }
+  .pro-caixa p{ font-size:16px; color:#6b6b85; margin-bottom:14px; }
+  .pro-caixa input{
+    width:100%; font-family:inherit; font-size:19px; font-weight:700; text-align:center;
+    padding:12px; border-radius:14px; border:3px solid #c4b5fd; outline:none;
+    text-transform:uppercase; color:var(--ink); background:#faf7ff;
+  }
+  .pro-caixa .btn-liberar{
+    width:100%; margin-top:12px; background:#7c3aed; box-shadow:0 4px 0 #5b21b6;
+    font-family:inherit; font-size:19px; font-weight:800; border:none; border-radius:999px;
+    padding:13px; color:#fff; cursor:pointer;
+  }
+  .aviso{ color:#dc2626; font-weight:700; font-size:15px; min-height:21px; margin-top:8px; }
+  .pro-liberado{
+    text-align:center; background:#dcfce7; border:3px solid #22c55e; color:#15803d;
+    font-weight:800; border-radius:999px; padding:7px; margin-bottom:12px; font-size:15px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- GALERIA -->
+  <section id="tela-galeria">
+    <h1>✏️ Desenha Passo a Passo 🎨</h1>
+    <p class="sub">Escolha um desenho e siga os passos no seu papel!</p>
+    <div id="pro-liberado" class="pro-liberado escondido">⭐ PRO liberado! Todos os desenhos abertos ⭐</div>
+    <div class="contador" id="contador">Você já fez 0 de 8 desenhos ⭐</div>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <!-- DESENHO -->
+  <section id="tela-desenho" class="escondido">
+    <div class="topo">
+      <button class="btn-voltar" id="btn-voltar-galeria">← Voltar</button>
+      <div class="titulo-desenho" id="titulo-desenho">Gato</div>
+      <div style="width:86px"></div>
+    </div>
+    <div class="passo-txt" id="passo-txt">Passo 1 de 6</div>
+    <div class="barra"><div id="barra-fill" style="width:10%"></div></div>
+    <div class="palco" id="palco"></div>
+    <div class="dica" id="dica">Desenha essa parte no papel 🙂</div>
+    <div class="nav">
+      <button class="btn btn-ant" id="btn-ant">← Voltar</button>
+      <button class="btn btn-prox" id="btn-prox">Próximo →</button>
+    </div>
+    <div class="nav">
+      <button class="btn btn-ok escondido" id="btn-ok">✅ Consegui!</button>
+    </div>
+  </section>
+
+  <!-- PRO -->
+  <section id="tela-pro" class="escondido">
+    <div class="topo">
+      <button class="btn-voltar" id="btn-voltar-pro">← Voltar</button>
+      <div class="titulo-desenho">Desenho PRO</div>
+      <div style="width:86px"></div>
+    </div>
+    <div class="pro-caixa">
+      <div class="cadeado">🔒</div>
+      <h2>Este desenho é do PRO!</h2>
+      <p>No Pro: <b>todos os desenhos liberados</b>, pra desenhar sem parar! Digite o código do Pro para abrir:</p>
+      <input id="campo-codigo" type="text" placeholder="CÓDIGO" autocomplete="off">
+      <button class="btn-liberar" id="btn-liberar">Liberar Pro ⭐</button>
+      <div class="aviso" id="aviso-codigo"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+/* ============ DADOS DOS DESENHOS ============
+   Cada elemento: {t:tag, a:atributos, f:preenchimento final, s:cor do traço final, w:largura do traço, d:1 = detalhe sempre preenchido}
+   Cada desenho: passos = lista de listas de elementos novos. */
+const DESENHOS = [
+{
+  id:"gato", nome:"Gato 🐱", pro:false, accent:"#f59e0b",
+  steps:[
+    [ {t:"circle", a:'cx="100" cy="92" r="40"', f:"#ffdfae"} ],
+    [ {t:"path", a:'d="M68 66 L62 28 L96 46 Z"', f:"#ffdfae"},
+      {t:"path", a:'d="M132 66 L138 28 L104 46 Z"', f:"#ffdfae"},
+      {t:"path", a:'d="M71 57 L68 39 L87 48 Z"', f:"#ffb3c1"},
+      {t:"path", a:'d="M129 57 L132 39 L113 48 Z"', f:"#ffb3c1"} ],
+    [ {t:"circle", a:'cx="84" cy="90" r="5.5"', d:1},
+      {t:"circle", a:'cx="116" cy="90" r="5.5"', d:1} ],
+    [ {t:"path", a:'d="M94 103 L106 103 L100 111 Z"', f:"#ff8fab"},
+      {t:"path", a:'d="M100 111 Q100 118 91 116"', f:"none"},
+      {t:"path", a:'d="M100 111 Q100 118 109 116"', f:"none"},
+      {t:"path", a:'d="M52 99 L77 103"', f:"none"},
+      {t:"path", a:'d="M52 115 L77 109"', f:"none"},
+      {t:"path", a:'d="M148 99 L123 103"', f:"none"},
+      {t:"path", a:'d="M148 115 L123 109"', f:"none"} ],
+    [ {t:"ellipse", a:'cx="100" cy="168" rx="40" ry="24"', f:"#ffdfae"},
+      {t:"path", a:'d="M136 166 Q170 158 161 130"', f:"none"} ],
+    [ {t:"path", a:'d="M86 58 Q100 51 114 58"', f:"none"},
+      {t:"path", a:'d="M90 66 Q100 60 110 66"', f:"none"},
+      {t:"circle", a:'cx="69" cy="107" r="7"', f:"#ffc2d1"},
+      {t:"circle", a:'cx="131" cy="107" r="7"', f:"#ffc2d1"} ]
+  ]
+},
+{
+  id:"foguete", nome:"Foguete 🚀", pro:false, accent:"#ef4444",
+  steps:[
+    [ {t:"path", a:'d="M100 18 C129 50 133 92 100 132 C67 92 71 50 100 18 Z"', f:"#e8f0fe"} ],
+    [ {t:"circle", a:'cx="100" cy="76" r="15"', f:"#7dd3fc"},
+      {t:"circle", a:'cx="95" cy="71" r="4.5"', f:"#e0f2fe", d:1} ],
+    [ {t:"path", a:'d="M73 104 L48 146 L76 140 Z"', f:"#f87171"},
+      {t:"path", a:'d="M127 104 L152 146 L124 140 Z"', f:"#f87171"} ],
+    [ {t:"path", a:'d="M84 128 Q100 141 116 128"', f:"none"},
+      {t:"circle", a:'cx="86" cy="106" r="3"', d:1},
+      {t:"circle", a:'cx="114" cy="106" r="3"', d:1},
+      {t:"circle", a:'cx="100" cy="114" r="3"', d:1} ],
+    [ {t:"path", a:'d="M87 140 Q100 178 113 140 Q100 153 87 140 Z"', f:"#fbbf24"},
+      {t:"path", a:'d="M94 145 Q100 163 106 145 Q100 151 94 145 Z"', f:"#f97316"} ],
+    [ {t:"path", a:'d="M38 44 l3.5 7 7 1 -5 5 1.2 7 -6.7 -3.5 -6.7 3.5 1.2 -7 -5 -5 7 -1 Z"', f:"#fde047"},
+      {t:"path", a:'d="M156 30 l2.8 5.6 5.6 .8 -4 4 1 5.6 -5.4 -2.8 -5.4 2.8 1 -5.6 -4 -4 5.6 -.8 Z"', f:"#fde047"},
+      {t:"circle", a:'cx="164" cy="86" r="3.5"', f:"#fda4af", d:1},
+      {t:"circle", a:'cx="34" cy="96" r="3.5"', f:"#93c5fd", d:1} ]
+  ]
+},
+{
+  id:"flor", nome:"Flor 🌸", pro:false, accent:"#ec4899",
+  steps:[
+    [ {t:"path", a:'d="M100 192 C100 155 100 125 100 98"', f:"none", s:"#22c55e", w:6} ],
+    [ {t:"path", a:'d="M100 152 Q68 144 60 116 Q94 120 100 152 Z"', f:"#86efac", s:"#16a34a"},
+      {t:"path", a:'d="M100 164 Q132 156 140 128 Q106 132 100 164 Z"', f:"#86efac", s:"#16a34a"} ],
+    [ {t:"ellipse", a:'cx="100" cy="44" rx="13" ry="22"', f:"#fbcfe8"},
+      {t:"ellipse", a:'cx="100" cy="44" rx="13" ry="22" transform="rotate(72 100 68)"', f:"#fbcfe8"},
+      {t:"ellipse", a:'cx="100" cy="44" rx="13" ry="22" transform="rotate(144 100 68)"', f:"#fbcfe8"},
+      {t:"ellipse", a:'cx="100" cy="44" rx="13" ry="22" transform="rotate(216 100 68)"', f:"#fbcfe8"},
+      {t:"ellipse", a:'cx="100" cy="44" rx="13" ry="22" transform="rotate(288 100 68)"', f:"#fbcfe8"} ],
+    [ {t:"circle", a:'cx="100" cy="68" r="16"', f:"#fde047"} ],
+    [ {t:"circle", a:'cx="94" cy="66" r="2.6"', d:1},
+      {t:"circle", a:'cx="106" cy="66" r="2.6"', d:1},
+      {t:"path", a:'d="M94 72 Q100 77 106 72"', f:"none"},
+      {t:"path", a:'d="M36 192 L43 174 L50 192"', f:"none", s:"#22c55e"},
+      {t:"path", a:'d="M150 192 L157 174 L164 192"', f:"none", s:"#22c55e"},
+      {t:"circle", a:'cx="100" cy="30" r="3"', f:"#fda4af", d:1} ]
+  ]
+},
+{
+  id:"peixe", nome:"Peixe 🐠", pro:true, accent:"#0ea5e9",
+  steps:[
+    [ {t:"ellipse", a:'cx="95" cy="100" rx="55" ry="32"', f:"#bae6fd"} ],
+    [ {t:"path", a:'d="M146 100 L180 74 L180 126 Z"', f:"#7dd3fc"} ],
+    [ {t:"path", a:'d="M90 72 Q110 52 124 70 Q106 80 90 72 Z"', f:"#38bdf8"},
+      {t:"path", a:'d="M96 130 Q112 142 124 132"', f:"none"} ],
+    [ {t:"circle", a:'cx="68" cy="93" r="7.5"', f:"#ffffff", d:1},
+      {t:"circle", a:'cx="68" cy="93" r="3.8"', d:1},
+      {t:"path", a:'d="M50 105 Q57 110 64 105"', f:"none"} ],
+    [ {t:"path", a:'d="M104 73 Q111 100 104 127"', f:"none", s:"#0284c7"},
+      {t:"path", a:'d="M124 77 Q130 100 124 123"', f:"none", s:"#0284c7"},
+      {t:"circle", a:'cx="40" cy="58" r="6"', f:"#e0f2fe", s:"#7dd3fc"},
+      {t:"circle", a:'cx="27" cy="40" r="4"', f:"#e0f2fe", s:"#7dd3fc"},
+      {t:"circle", a:'cx="53" cy="36" r="5"', f:"#e0f2fe", s:"#7dd3fc"} ]
+  ]
+},
+{
+  id:"dinossauro", nome:"Dinossauro 🦕", pro:true, accent:"#22c55e",
+  steps:[
+    [ {t:"ellipse", a:'cx="104" cy="130" rx="48" ry="32"', f:"#bbf7d0"} ],
+    [ {t:"path", a:'d="M126 112 L150 84 L162 108 L146 128 Z"', f:"#bbf7d0"},
+      {t:"circle", a:'cx="152" cy="66" r="25"', f:"#bbf7d0"},
+      {t:"path", a:'d="M134 84 L128 112"', f:"none"} ],
+    [ {t:"path", a:'d="M60 122 Q24 118 20 88 Q46 100 62 110 Z"', f:"#bbf7d0"} ],
+    [ {t:"path", a:'d="M80 156 L80 180 L97 180 L97 156 Z"', f:"#bbf7d0"},
+      {t:"path", a:'d="M116 156 L116 180 L133 180 L133 156 Z"', f:"#bbf7d0"},
+      {t:"path", a:'d="M76 180 L101 180"', f:"none"},
+      {t:"path", a:'d="M112 180 L137 180"', f:"none"} ],
+    [ {t:"circle", a:'cx="157" cy="61" r="4.2"', d:1},
+      {t:"circle", a:'cx="166" cy="52" r="2"', d:1},
+      {t:"path", a:'d="M166 74 Q158 81 149 77"', f:"none"} ],
+    [ {t:"path", a:'d="M68 106 L77 89 L88 104 Z"', f:"#4ade80", s:"#16a34a"},
+      {t:"path", a:'d="M94 99 L104 82 L115 98 Z"', f:"#4ade80", s:"#16a34a"},
+      {t:"path", a:'d="M120 97 L131 82 L140 99 Z"', f:"#4ade80", s:"#16a34a"},
+      {t:"ellipse", a:'cx="106" cy="138" rx="25" ry="15"', f:"#fef9c3"} ]
+  ]
+},
+{
+  id:"borboleta", nome:"Borboleta 🦋", pro:true, accent:"#a855f7",
+  steps:[
+    [ {t:"ellipse", a:'cx="100" cy="106" rx="10" ry="38"', f:"#fde68a"} ],
+    [ {t:"circle", a:'cx="100" cy="57" r="13"', f:"#fde68a"},
+      {t:"path", a:'d="M94 47 Q82 28 70 31"', f:"none"},
+      {t:"path", a:'d="M106 47 Q118 28 130 31"', f:"none"},
+      {t:"circle", a:'cx="70" cy="31" r="3.6"', d:1},
+      {t:"circle", a:'cx="130" cy="31" r="3.6"', d:1} ],
+    [ {t:"path", a:'d="M92 78 C55 44 29 58 33 87 C36 108 70 106 92 96 Z"', f:"#f0abfc"},
+      {t:"path", a:'d="M108 78 C145 44 171 58 167 87 C164 108 130 106 108 96 Z"', f:"#f0abfc"} ],
+    [ {t:"path", a:'d="M92 108 C60 104 44 124 54 141 C63 156 88 141 94 122 Z"', f:"#c4b5fd"},
+      {t:"path", a:'d="M108 108 C140 104 156 124 146 141 C137 156 112 141 106 122 Z"', f:"#c4b5fd"} ],
+    [ {t:"circle", a:'cx="60" cy="82" r="9"', f:"#ffffff"},
+      {t:"circle", a:'cx="140" cy="82" r="9"', f:"#ffffff"},
+      {t:"circle", a:'cx="67" cy="127" r="6"', f:"#ffffff"},
+      {t:"circle", a:'cx="133" cy="127" r="6"', f:"#ffffff"} ],
+    [ {t:"circle", a:'cx="95" cy="55" r="2.6"', d:1},
+      {t:"circle", a:'cx="105" cy="55" r="2.6"', d:1},
+      {t:"path", a:'d="M95 61 Q100 65 105 61"', f:"none"},
+      {t:"circle", a:'cx="89" cy="61" r="3.4"', f:"#fda4af", d:1},
+      {t:"circle", a:'cx="111" cy="61" r="3.4"', f:"#fda4af", d:1} ]
+  ]
+},
+{
+  id:"cachorro", nome:"Cachorro 🐶", pro:true, accent:"#d97706",
+  steps:[
+    [ {t:"circle", a:'cx="100" cy="94" r="42"', f:"#fed7aa"} ],
+    [ {t:"ellipse", a:'cx="57" cy="96" rx="13" ry="29" transform="rotate(14 57 96)"', f:"#f59e0b"},
+      {t:"ellipse", a:'cx="143" cy="96" rx="13" ry="29" transform="rotate(-14 143 96)"', f:"#f59e0b"} ],
+    [ {t:"ellipse", a:'cx="100" cy="112" rx="20" ry="14"', f:"#ffedd5"},
+      {t:"ellipse", a:'cx="100" cy="105" rx="8" ry="6"', f:"#33334d", d:1},
+      {t:"path", a:'d="M100 111 L100 117"', f:"none"},
+      {t:"path", a:'d="M100 117 Q92 123 85 118"', f:"none"},
+      {t:"path", a:'d="M100 117 Q108 123 115 118"', f:"none"} ],
+    [ {t:"circle", a:'cx="82" cy="85" r="5.5"', d:1},
+      {t:"circle", a:'cx="118" cy="85" r="5.5"', d:1},
+      {t:"path", a:'d="M74 72 Q82 67 90 72"', f:"none"},
+      {t:"path", a:'d="M110 72 Q118 67 126 72"', f:"none"} ],
+    [ {t:"ellipse", a:'cx="100" cy="168" rx="38" ry="22"', f:"#fed7aa"},
+      {t:"path", a:'d="M134 158 Q160 148 155 128"', f:"none"},
+      {t:"ellipse", a:'cx="82" cy="184" rx="11" ry="6"', f:"#f59e0b"},
+      {t:"ellipse", a:'cx="118" cy="184" rx="11" ry="6"', f:"#f59e0b"} ],
+    [ {t:"path", a:'d="M70 130 Q100 144 130 130"', f:"none", s:"#ef4444", w:7},
+      {t:"circle", a:'cx="100" cy="140" r="5.5"', f:"#fde047"},
+      {t:"path", a:'d="M94 119 Q100 134 106 119 Q100 124 94 119 Z"', f:"#fda4af"} ]
+  ]
+},
+{
+  id:"coruja", nome:"Coruja 🦉", pro:true, accent:"#6366f1",
+  steps:[
+    [ {t:"ellipse", a:'cx="100" cy="110" rx="42" ry="52"', f:"#c7d2fe"} ],
+    [ {t:"path", a:'d="M61 92 C44 112 47 144 63 152 C56 128 57 110 61 92 Z"', f:"#a5b4fc"},
+      {t:"path", a:'d="M139 92 C156 112 153 144 137 152 C144 128 143 110 139 92 Z"', f:"#a5b4fc"},
+      {t:"path", a:'d="M67 64 L60 44 L81 55 Z"', f:"#c7d2fe"},
+      {t:"path", a:'d="M133 64 L140 44 L119 55 Z"', f:"#c7d2fe"} ],
+    [ {t:"ellipse", a:'cx="100" cy="130" rx="24" ry="28"', f:"#eef2ff"},
+      {t:"circle", a:'cx="90" cy="120" r="3"', f:"#a5b4fc", d:1},
+      {t:"circle", a:'cx="110" cy="120" r="3"', f:"#a5b4fc", d:1},
+      {t:"circle", a:'cx="100" cy="136" r="3"', f:"#a5b4fc", d:1} ],
+    [ {t:"circle", a:'cx="82" cy="86" r="13"', f:"#ffffff", d:1},
+      {t:"circle", a:'cx="118" cy="86" r="13"', f:"#ffffff", d:1},
+      {t:"circle", a:'cx="82" cy="88" r="6"', d:1},
+      {t:"circle", a:'cx="118" cy="88" r="6"', d:1},
+      {t:"circle", a:'cx="84" cy="85" r="2"', f:"#ffffff", d:1},
+      {t:"circle", a:'cx="120" cy="85" r="2"', f:"#ffffff", d:1} ],
+    [ {t:"path", a:'d="M93 100 L107 100 L100 109 Z"', f:"#fbbf24"},
+      {t:"path", a:'d="M84 160 L84 170"', f:"none", s:"#f59e0b", w:5},
+      {t:"path", a:'d="M94 162 L94 171"', f:"none", s:"#f59e0b", w:5},
+      {t:"path", a:'d="M106 162 L106 171"', f:"none", s:"#f59e0b", w:5},
+      {t:"path", a:'d="M116 160 L116 170"', f:"none", s:"#f59e0b", w:5} ],
+    [ {t:"path", a:'d="M42 180 Q100 168 158 180"', f:"none", s:"#92400e", w:7},
+      {t:"circle", a:'cx="46" cy="168" r="7"', f:"#86efac"},
+      {t:"circle", a:'cx="156" cy="166" r="8"', f:"#86efac"},
+      {t:"path", a:'d="M168 36 l2.8 5.6 5.6 .8 -4 4 1 5.6 -5.4 -2.8 -5.4 2.8 1 -5.6 -4 -4 5.6 -.8 Z"', f:"#fde047"} ]
+  ]
+}
+];
+
+/* ============ ESTADO (localStorage) ============ */
+const LS_DONE = "desenha_done_v1", LS_PRO = "desenha_pro_v1";
+let feitos = {};
+try { feitos = JSON.parse(localStorage.getItem(LS_DONE) || "{}"); } catch(e){ feitos = {}; }
+let ehPro = localStorage.getItem(LS_PRO) === "1";
+
+const $ = id => document.getElementById(id);
+const telas = { galeria:$("tela-galeria"), desenho:$("tela-desenho"), pro:$("tela-pro") };
+function mostrar(nome){
+  Object.keys(telas).forEach(k => telas[k].classList.toggle("escondido", k !== nome));
+  window.scrollTo(0,0);
+}
+
+/* ============ MONTAGEM DO SVG ============ */
+function elSVG(el, modo, accent){
+  if (el.d){ // detalhe: sempre preenchido
+    return `<${el.t} ${el.a} fill="${el.f || '#3a3a44'}" stroke="none"/>`;
+  }
+  if (modo === "final"){
+    return `<${el.t} ${el.a} fill="${el.f || 'none'}" stroke="${el.s || '#3f3f46'}" stroke-width="${el.w || 4.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  if (modo === "atual"){
+    return `<${el.t} ${el.a} fill="none" stroke="${accent}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  return `<${el.t} ${el.a} fill="none" stroke="#d9d9d9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function svgDesenho(d, passoIdx, final){
+  let s = "";
+  d.steps.forEach((passo, i) => {
+    if (i > passoIdx) return;
+    const modo = final ? "final" : (i === passoIdx ? "atual" : "antes");
+    passo.forEach(el => { s += elSVG(el, modo, d.accent); });
+  });
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${d.nome}">${s}</svg>`;
+}
+
+/* ============ GALERIA ============ */
+function renderGaleria(){
+  const grade = $("grade"); grade.innerHTML = "";
+  let n = 0;
+  DESENHOS.forEach(d => {
+    if (feitos[d.id]) n++;
+    const bloqueado = d.pro && !ehPro;
+    const card = document.createElement("div");
+    card.className = "cartao";
+    card.innerHTML =
+      (bloqueado ? '<div class="selo-pro">PRO 🔒</div>' : "") +
+      (feitos[d.id] ? '<div class="selo-feito">FEITO ✅</div>' : "") +
+      svgDesenho(d, d.steps.length - 1, true) +
+      `<div class="nome">${d.nome}</div>`;
+    card.addEventListener("click", () => {
+      if (bloqueado){ mostrar("pro"); $("aviso-codigo").textContent = ""; $("campo-codigo").value = ""; }
+      else abrirDesenho(d);
+    });
+    grade.appendChild(card);
+  });
+  $("contador").textContent = `Você já fez ${n} de ${DESENHOS.length} desenhos ⭐`;
+  $("pro-liberado").classList.toggle("escondido", !ehPro);
+}
+
+/* ============ TELA DO DESENHO ============ */
+let atual = null, passo = 0;
+function abrirDesenho(d){ atual = d; passo = 0; mostrar("desenho"); renderPasso(); }
+function renderPasso(){
+  const total = atual.steps.length;
+  const ultimo = passo === total - 1;
+  $("titulo-desenho").textContent = atual.nome;
+  $("passo-txt").textContent = `Passo ${passo + 1} de ${total}`;
+  $("barra-fill").style.width = Math.round(((passo + 1) / total) * 100) + "%";
+  $("palco").innerHTML = svgDesenho(atual, passo, ultimo);
+  $("dica").textContent = ultimo ? "🎨 Olha ele prontinho e colorido!" : "Desenha essa parte no papel 🙂";
+  $("btn-ant").disabled = passo === 0;
+  $("btn-prox").classList.toggle("escondido", ultimo);
+  $("btn-ok").classList.toggle("escondido", !ultimo);
+}
+$("btn-ant").addEventListener("click", () => { if (passo > 0){ passo--; renderPasso(); } });
+$("btn-prox").addEventListener("click", () => { if (passo < atual.steps.length - 1){ passo++; renderPasso(); } });
+$("btn-ok").addEventListener("click", () => {
+  feitos[atual.id] = true;
+  try { localStorage.setItem(LS_DONE, JSON.stringify(feitos)); } catch(e){}
+  renderGaleria(); mostrar("galeria");
+});
+$("btn-voltar-galeria").addEventListener("click", () => { renderGaleria(); mostrar("galeria"); });
+
+/* ============ PRO ============ */
+$("btn-voltar-pro").addEventListener("click", () => { renderGaleria(); mostrar("galeria"); });
+$("btn-liberar").addEventListener("click", tentarLiberar);
+$("campo-codigo").addEventListener("keydown", e => { if (e.key === "Enter") tentarLiberar(); });
+function tentarLiberar(){
+  const v = $("campo-codigo").value.trim().toUpperCase();
+  if (v === "PRO2026"){
+    ehPro = true;
+    try { localStorage.setItem(LS_PRO, "1"); } catch(e){}
+    renderGaleria(); mostrar("galeria");
+  } else {
+    $("aviso-codigo").textContent = "Código não confere 😕 Tenta de novo!";
+  }
+}
+
+renderGaleria();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
